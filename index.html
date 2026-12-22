@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; script-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co">
+  <title>Arcrom Gestión</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-logo" id="brand-logo"></span>
+        <div>
+          <div class="brand-name">ARCROM</div>
+          <div class="brand-sub">Gestión administrativa</div>
+        </div>
+      </div>
+      <nav class="nav" id="nav"></nav>
+      <div class="sidebar-foot">
+        <div class="save-state" id="save-state"><span class="dot"></span><span>Sincronizado en la nube</span></div>
+        <button class="upd-btn" id="upd-btn" data-action="buscar-actualizaciones"><span data-icon="download"></span><span id="upd-txt">Buscar actualizaciones</span></button>
+        <div class="account" id="account"></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 id="page-title">Panel</h1>
+          <div class="crumb" id="page-sub"></div>
+        </div>
+        <div class="topbar-search">
+          <span class="ico" data-icon="search"></span>
+          <input id="global-search" type="text" placeholder="Buscar remito, expediente, factura, OP…  (Ctrl+K)" autocomplete="off">
+          <div class="search-pop" id="search-pop"></div>
+        </div>
+        <div class="topbar-right">
+          <button class="btn btn-ghost" data-action="nueva-op"><span data-icon="wallet"></span>Orden de pago</button>
+          <button class="btn btn-primary" data-action="nuevo-remito"><span data-icon="plus"></span>Cargar remito</button>
+          <div class="today" id="today"></div>
+        </div>
+      </header>
+      <section class="content" id="content"></section>
+    </main>
+  </div>
+
+  <div class="modal-back" id="modal-back"><div class="modal" id="modal"></div></div>
+  <div class="toasts" id="toasts"></div>
+  <div class="auth" id="auth"></div>
+
+  <script src="vendor/supabase.js"></script>
+  <script src="config.js"></script>
+  <script src="vendor/xlsx.js"></script>
+  <script src="app.js"></script>
+  <script src="nube.js"></script>
+  <script src="auth.js"></script>
+</body>
+</html>
