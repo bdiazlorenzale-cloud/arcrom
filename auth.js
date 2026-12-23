@@ -246,7 +246,7 @@ function pantallaAuth() {
           <li>${authIcon('alert')}<span><b>Seguridad en varias capas</b><small>Datos firmados y copias cada 6 horas</small></span></li>
           <li>${authIcon('database')}<span><b>Datos en la nube</b><small>Entrá desde cualquier computadora</small></span></li>
         </ul>
-        <div class="auth-foot">© ${new Date().getFullYear()} Arcrom · v2.3.1</div>
+        <div class="auth-foot">© ${new Date().getFullYear()} Arcrom · v2.3.2</div>
       </div>
     </div>
     <div class="auth-panel"><div class="auth-card">${form}</div></div>`;

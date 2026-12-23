@@ -95,11 +95,13 @@ const DB = {
     this.uid = user.id;
     if (typeof SYNC !== 'undefined' && AUTH.empresaId) return SYNC.cargar(user, empresa);
     let local = null, nube = null, nubeOk = true;
-    try {
+    const prueba = typeof AUTH !== 'undefined' && AUTH.dev; // modo prueba: siempre empieza como una cuenta nueva
+    if (prueba) this.integridad = 'nuevo';
+    if (!prueba) try {
       if (window.api) { const r = await window.api.load(user.id); local = r ? r.datos : null; this.integridad = r ? r.estado : 'nuevo'; }
       else local = JSON.parse(localStorage.getItem('arcrom-db-' + user.id) || 'null');
     } catch (e) { console.error(e); }
-    try { nube = await NUBE.bajar(user.id); } catch (e) { console.warn('Sin conexión con la nube', e); nubeOk = false; }
+    if (!prueba) try { nube = await NUBE.bajar(user.id); } catch (e) { console.warn('Sin conexión con la nube', e); nubeOk = false; }
     let d = null, subir = false, migrado = false;
     const t = x => (x && x._actualizado) || '';
     if (nube && local) { d = t(local) > t(nube) ? local : nube; subir = d === local; }
