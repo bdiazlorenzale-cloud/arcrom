@@ -20,11 +20,17 @@ const REDIRECT_CONFIRMAR = ES_WEB ? BASE_WEB + '?l=confirmado' : 'arcrom://confi
 const DEV_HASH = '4f66c4aebddfa89341219a50d977b42a096dc95cc7aa47f01c9ae0b31c24a236';
 const DEV_USER = { id: 'modo-prueba', email: 'Modo prueba · 1 sesión', user_metadata: { empresa: 'Negocio de prueba' } };
 
-// Nombres que no se pueden usar al crear una cuenta (empresas reales)
-const NOMBRES_RESERVADOS = ['arcrom'];
-function nombreReservado(nombre) {
-  const n = String(nombre || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
-  return NOMBRES_RESERVADOS.some(r => n.includes(r));
+// Cada nombre de empresa se puede usar una sola vez (ej.: "Arcrom" lo toma solo la primera cuenta)
+function normNombre(nombre) {
+  return String(nombre || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[ ,.]+(s\.? ?a\.? ?s\.?|s\.? ?r\.? ?l\.?|s\.? ?a\.?|s\.? ?h\.?)$/, '').replace(/[^a-z0-9]/g, '');
+}
+async function nombreDisponible(nombre) {
+  const n = normNombre(nombre);
+  if (!n || AUTH.dev) return true;
+  if (AUTH.sb && AUTH.sb.local) {
+    try { const cs = JSON.parse(localStorage.getItem('arcrom-cuentas-locales') || '{}'); return !Object.values(cs).some(c => normNombre(c.user && c.user.user_metadata && c.user.user_metadata.empresa) === n); } catch (_) { return true; }
+  }
+  try { const { data, error } = await AUTH.sb.rpc('nombre_disponible', { p_nombre: nombre }); if (error) return true; return data !== false; } catch (_) { return true; }
 }
 
 // ---------- Contraseñas e intentos fallidos ----------
@@ -291,9 +297,9 @@ const AUTH_FORMS = {
     const empresa = String(fd.get('empresa')).trim(), email = String(fd.get('email')).trim().toLowerCase();
     const p1 = String(fd.get('pass')), p2 = String(fd.get('pass2'));
     if (!empresa) return avisar('bad', 'Escribí el nombre de la empresa o negocio.');
-    if (nombreReservado(empresa)) return avisar('bad', 'Ese nombre no está disponible. Usá el nombre de tu empresa o negocio.');
     const cuit = String(fd.get('cuit') || '').trim();
     if (!cuitValido(cuit)) return avisar('bad', 'El CUIT no es válido. Revisá los 11 números.');
+    if (!(await nombreDisponible(empresa))) return avisar('bad', '', `Ya existe una empresa llamada <b>${esc(empresa.replace(/\.+$/, ""))}</b>. Si trabajás ahí, pedile al administrador que te invite con tu correo.`);
     const debil = claveDebil(p1); if (debil) return avisar('bad', debil);
     if (p1 !== p2) return avisar('bad', 'Las contraseñas no coinciden.');
     AUTH.emailRecordado = email;
@@ -384,6 +390,7 @@ async function entrar(user, extra = {}) {
     if (errEmp) {
       const m = String(errEmp.message || '');
       try { await AUTH.sb.auth.signOut({ scope: 'local' }); } catch (_) {}
+      if (m.includes('nombre existente')) return irA('login', { tipo: 'bad', texto: 'Ya existe una empresa con ese nombre. Si trabajás ahí, pedile al administrador que te invite con este correo.' });
       if (m.includes('empresa existente')) return irA('login', { tipo: 'bad', texto: 'Esa empresa ya tiene una cuenta en Arcrom. Pedile a su administrador que te invite con este correo desde Configuración → Usuarios.' });
       if (m.includes('sin empresa')) return irA('login', { tipo: 'bad', texto: 'Tu usuario no pertenece a ninguna empresa o fue desactivado. Pedile al administrador que te invite.' });
       return irA('login', { tipo: 'bad', texto: 'No se pudo conectar con la empresa: ' + errorAmigable(errEmp) });

@@ -1289,7 +1289,6 @@ const FORMS = {
   },
   empresa(fd) {
     const v = Object.fromEntries([...fd.entries()].map(([k, x]) => [k, String(x).trim()]));
-    if (typeof nombreReservado === 'function' && (nombreReservado(v.nombre) || nombreReservado(v.razonSocial)) && !(typeof AUTH !== 'undefined' && AUTH.dev)) return toast('Ese nombre no está disponible. Usá el nombre de tu empresa o negocio.', 'warn');
     Object.assign(DB.data.config.empresa, v); auditar('Modificación', 'Configuración', null, 'Datos de la empresa');
     DB.save(); renderCuenta(); toast('Datos guardados', 'ok');
   },
